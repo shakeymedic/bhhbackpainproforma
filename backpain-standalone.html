@@ -586,7 +586,8 @@
                         </div>
 
                         <div class="bg-slate-50 p-3 rounded border border-slate-200">
-                            <p class="text-xs font-black text-slate-600 uppercase mb-2">PR Exam</p>
+                            <p class="text-xs font-black text-slate-600 uppercase mb-2">PR Exam (optional)</p>
+                            <p class="text-[10px] text-slate-500 mb-2">A digital rectal exam is not needed to diagnose CES. Record subjective perianal sensation.</p>
                             <div class="mb-2">
                                 <label class="block text-xs font-bold mb-1">PR Sensation</label>
                                 <select id="pr_sens" class="w-full text-xs border rounded p-1 font-bold">
@@ -731,14 +732,14 @@ function copyRichText() {
 
             const sensLevels = [
                 { id: 'l1', label: 'L1 (Groin)' },
-                { id: 'l2', label: 'L2 (Lat Thigh)' },
-                { id: 'l3', label: 'L3 (Med Thigh)' },
-                { id: 'l4', label: 'L4 (Inside Calf)' },
-                { id: 'l5', label: 'L5 (Outside Calf)' },
-                { id: 's1', label: 'S1 (Lat Foot)' },
-                { id: 's2', label: 'S2 (Back Thigh)' },
-                { id: 's3', label: 'S3 (Gluteus)' },
-                { id: 's4', label: 'S4 (Perianal)' }
+                { id: 'l2', label: 'L2 (Mid-anterior thigh)' },
+                { id: 'l3', label: 'L3 (Medial femoral condyle)' },
+                { id: 'l4', label: 'L4 (Medial malleolus)' },
+                { id: 'l5', label: 'L5 (Dorsum of foot, 3rd MTP)' },
+                { id: 's1', label: 'S1 (Lateral heel)' },
+                { id: 's2', label: 'S2 (Popliteal fossa)' },
+                { id: 's3', label: 'S3 (Ischial tuberosity)' },
+                { id: 's4', label: 'S4-5 (Perianal)' }
             ];
 
             // --- STATE ---
@@ -832,9 +833,9 @@ function copyRichText() {
                         title: '🚨 EMERGENCY MRI PROTOCOL',
                         text: `
                             <ul class="list-decimal ml-4 text-sm font-bold">
-                                <li>Keep patient on clear fluids only.</li>
-                                <li>Arrange bladder scan and catheterise if post void residual > 600ml.</li>
-                                <li>Arrange MRI (within 4 hours if lumbar only - CES sequences).</li>
+                                <li>Keep patient nil by mouth (in case emergency surgery is needed).</li>
+                                <li>Bladder scan is an adjunct only: do not use it to decide on MRI. If unable to void and bladder volume > 600 ml, catheterise (document if sensate, catheter tug). If able to void, record pre-void volume and post-void residual (PVR &lt; 200 ml does not exclude CES).</li>
+                                <li>Arrange emergency MRI as soon as possible and within 4 hours of the request (CES sequences; if no compression, add sagittal T2 of the cervical and thoracic spine).</li>
                                 <li>After 19:30, transfer to QEHB for MRI (as per current practice).</li>
                                 <li>ED contact Neurosurgery QEHB via NORSE.</li>
                                 <li>Admit under Local T&O to follow-up MRI results.</li>
@@ -868,10 +869,10 @@ function copyRichText() {
                 // C. ROUTINE / SPINAL CLINIC (Blue) - ONLY ADD IF NOT CRITICAL
                 if (level !== 'critical') {
                     if ((data.ces.urine || data.ces.rectal || data.ces.saddle || data.ces.sex) && data.ces.duration === 'clinic') {
-                        advices.push({ type: 'blue', title: 'ℹ️ SPINAL CLINIC (Stable CES Symptoms)', text: `Refer to Spinal Assessment Clinic (SAC) using Oceano discharge option.<br>Safety net about progressive signs.` });
+                        advices.push({ type: 'blue', title: 'ℹ️ SPINAL CLINIC (Stable CES Symptoms)', text: `Refer to Spinal Assessment Clinic (SAC) using Oceano discharge option.<br>Safety-net: give the MACP cauda equina warning card and video link. Return to the ED immediately with new or worsening bladder, bowel, saddle or sexual symptoms, or leg weakness.` });
                     }
                     if (data.hx.sciatica) {
-                        advices.push({ type: 'blue', title: 'ℹ️ SPINAL CLINIC (Bilateral Sciatica)', text: `Refer to Spinal Assessment Clinic.` });
+                        advices.push({ type: 'blue', title: 'ℹ️ SPINAL CLINIC (Bilateral Sciatica)', text: `Refer to Spinal Assessment Clinic.<br>Safety-net: give the MACP cauda equina warning card and video link. Return to the ED immediately with new or worsening bladder, bowel, saddle or sexual symptoms, or leg weakness.` });
                     }
                     if (data.hx.chronic) {
                         advices.push({ type: 'blue', title: 'ℹ️ SPINAL CLINIC (Neuro > 6 Weeks)', text: `Refer to Spinal Assessment Clinic.` });
@@ -942,8 +943,8 @@ function copyRichText() {
                     t += 'CES screen: <span style="color:#16a34a">Negative</span> — no bladder/bowel/saddle symptoms reported<br>';
                 } else {
                     t += `<span style="color:#dc2626;font-weight:bold">⚠️ POSITIVE CES: ${cesSx.join(', ')}</span><br>`;
-                    if (data.ces.duration === 'emergency') t += '<span style="color:#dc2626;font-weight:bold">Duration: &lt;14 days / deteriorating → EMERGENCY PROTOCOL</span><br>';
-                    else if (data.ces.duration === 'clinic') t += 'Duration: &gt;15 days &amp; stable → Spinal clinic referral<br>';
+                    if (data.ces.duration === 'emergency') t += '<span style="color:#dc2626;font-weight:bold">Duration: ≤14 days or deteriorating → EMERGENCY PROTOCOL</span><br>';
+                    else if (data.ces.duration === 'clinic') t += 'Duration: &gt;14 days &amp; static → Spinal clinic referral<br>';
                     else t += 'Duration: [not specified]<br>';
                 }
                 if (data.ces.onset) t += `CES onset: ${data.ces.onset}<br>`;
