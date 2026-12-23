@@ -1,0 +1,8 @@
+{
+  "name": "bhhbackpainproforma",
+  "private": true,
+  "description": "BHH back pain proforma. The tool itself is static HTML; this file only runs the tests.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
