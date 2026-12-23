@@ -183,6 +183,20 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style id="a11y-fixes">
+/* Accessibility: text contrast of at least 4.5:1 (WCAG 2.2 AA 1.4.3) */
+html .text-slate-400,html .text-slate-500,html .text-gray-400,html .text-gray-500{color:#475569}
+html [class*="bg-slate-7"] .text-slate-400,html [class*="bg-slate-8"] .text-slate-400,html [class*="bg-slate-9"] .text-slate-400,html [class*="bg-slate-7"] .text-slate-500,html [class*="bg-slate-8"] .text-slate-500,html [class*="bg-slate-9"] .text-slate-500,html [class*="bg-gray-7"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-400,html [class*="bg-gray-9"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-500,html [class*="bg-gray-9"] .text-gray-500{color:#cbd5e1}
+html .text-green-600{color:#15803d}
+html .peer:checked~.peer-checked\:bg-green-500,html .peer:checked~.peer-checked\:bg-green-600{background-color:#15803d}
+html .peer:checked~.peer-checked\:bg-red-500{background-color:#dc2626}
+html .peer:checked~.peer-checked\:bg-orange-500{background-color:#c2410c}
+html .peer:checked~.peer-checked\:bg-sky-600{background-color:#0369a1}
+html .peer:checked~.peer-checked\:bg-slate-500{background-color:#475569}
+html .peer:checked~.peer-checked\:bg-yellow-500,html .peer:checked~.peer-checked\:bg-amber-500{color:#0f172a}
+html .guide-btn{color:#0369a1}
+html .text-blue-600{color:#1d4ed8}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased pb-20">
 
@@ -227,8 +241,8 @@
                     <h2 class="text-lg font-bold text-slate-900 mb-3">Assessment Timestamp</h2>
                     <div class="grid grid-cols-2 md:grid-cols-2 gap-3">
                         <div class="col-span-2 md:col-span-2 grid grid-cols-2 gap-2">
-                            <input type="date" id="assessmentDate" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium">
-                            <input type="time" id="assessmentTime" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium">
+                            <input type="date" id="assessmentDate" aria-label="Assessment date" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium">
+                            <input type="time" id="assessmentTime" aria-label="Assessment time" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium">
                         </div>
                     </div>
                 </section>
@@ -461,7 +475,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-[10px] font-bold uppercase mb-1">Right</label>
-                                <select id="tone_r" class="w-full text-xs border rounded p-1 font-bold">
+                                <select id="tone_r" aria-label="Tone, right leg" class="w-full text-xs border rounded p-1 font-bold">
                                     <option value="Normal">Normal</option>
                                     <option value="Increased">Increased (Hypertonia)</option>
                                     <option value="Decreased">Decreased</option>
@@ -469,7 +483,7 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold uppercase mb-1">Left</label>
-                                <select id="tone_l" class="w-full text-xs border rounded p-1 font-bold">
+                                <select id="tone_l" aria-label="Tone, left leg" class="w-full text-xs border rounded p-1 font-bold">
                                     <option value="Normal">Normal</option>
                                     <option value="Increased">Increased (Hypertonia)</option>
                                     <option value="Decreased">Decreased</option>
@@ -572,18 +586,18 @@
                             <div class="space-y-2">
                                 <div class="grid grid-cols-3 gap-1 items-center">
                                     <span class="text-xs font-bold">Knee (L3/4)</span>
-                                    <select id="ref_knee_r" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
-                                    <select id="ref_knee_l" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                    <select id="ref_knee_r" aria-label="Knee reflex (L3/4), right" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                    <select id="ref_knee_l" aria-label="Knee reflex (L3/4), left" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
                                 </div>
                                 <div class="grid grid-cols-3 gap-1 items-center">
                                     <span class="text-xs font-bold">Ankle (L5/S1)</span>
-                                    <select id="ref_ank_r" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
-                                    <select id="ref_ank_l" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                    <select id="ref_ank_r" aria-label="Ankle reflex (L5/S1), right" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                    <select id="ref_ank_l" aria-label="Ankle reflex (L5/S1), left" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
                                 </div>
                                 <div class="grid grid-cols-3 gap-1 items-center">
                                     <span class="text-xs font-bold">Plantar (UMN)</span>
-                                    <select id="ref_pl_r" class="text-xs border rounded"><option value="-">-</option><option value="Down">Down</option><option value="Up">Up</option><option value="Equiv">Equiv</option></select>
-                                    <select id="ref_pl_l" class="text-xs border rounded"><option value="-">-</option><option value="Down">Down</option><option value="Up">Up</option><option value="Equiv">Equiv</option></select>
+                                    <select id="ref_pl_r" aria-label="Plantar response, right" class="text-xs border rounded"><option value="-">-</option><option value="Down">Down</option><option value="Up">Up</option><option value="Equiv">Equiv</option></select>
+                                    <select id="ref_pl_l" aria-label="Plantar response, left" class="text-xs border rounded"><option value="-">-</option><option value="Down">Down</option><option value="Up">Up</option><option value="Equiv">Equiv</option></select>
                                 </div>
                             </div>
                         </div>
@@ -593,7 +607,7 @@
                             <p class="text-[10px] text-slate-500 mb-2">A digital rectal exam is not needed to diagnose CES. Record subjective perianal sensation.</p>
                             <div class="mb-2">
                                 <label class="block text-xs font-bold mb-1">PR Sensation</label>
-                                <select id="pr_sens" class="w-full text-xs border rounded p-1 font-bold">
+                                <select id="pr_sens" aria-label="PR Sensation" class="w-full text-xs border rounded p-1 font-bold">
                                     <option value="Not Tested">Not Tested</option>
                                     <option value="Normal">Normal</option>
                                     <option value="Reduced">Reduced</option>
@@ -603,7 +617,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold mb-1">PR Tone</label>
-                                <select id="pr_tone" class="w-full text-xs border rounded p-1 font-bold">
+                                <select id="pr_tone" aria-label="PR Tone" class="w-full text-xs border rounded p-1 font-bold">
                                     <option value="Not Tested">Not Tested</option>
                                     <option value="Normal">Normal</option>
                                     <option value="Reduced">Reduced</option>
@@ -906,7 +920,7 @@ function copyRichText() {
 
             function renderNote() {
                 const b = (txt) => `<span style="font-weight:bold">${txt}</span>`;
-                const val = (v, placeholder) => (v && String(v).trim()) ? v : `<span style="color:#94a3b8">[${placeholder}]</span>`;
+                const val = (v, placeholder) => (v && String(v).trim()) ? v : `<span style="color:#475569">[${placeholder}]</span>`;
                 const yesNo = (v, yesLabel, noLabel) => v ? yesLabel : noLabel;
 
                 let t = b('LOW BACK PAIN ASSESSMENT — BHH / GHH') + '<br>';
@@ -916,14 +930,14 @@ function copyRichText() {
                 // ── RED FLAGS ─────────────────────────────────────────────────
                 t += b('HISTORY &amp; RED FLAGS') + '<br>';
                 if (data.flags && data.flags.length > 0) {
-                    t += `<span style="color:#dc2626;font-weight:bold">⚠️ POSITIVE FLAGS: ${data.flags.join(', ')}</span><br>`;
+                    t += `<span style="color:#b91c1c;font-weight:bold">⚠️ POSITIVE FLAGS: ${data.flags.join(', ')}</span><br>`;
                 } else {
-                    t += 'General red flags: <span style="color:#16a34a">None identified</span><br>';
+                    t += 'General red flags: <span style="color:#15803d">None identified</span><br>';
                 }
-                if (data.hx.sciatica) t += '<span style="color:#dc2626">⚠️ Sudden onset bilateral/progressing sciatica</span><br>';
-                if (data.hx.chronic)  t += '<span style="color:#d97706">Chronic neuro findings (&gt;6 weeks, stable)</span><br>';
-                if (data.hx.fracture) t += '<span style="color:#dc2626">⚠️ Suspected spinal fracture (trauma/osteoporosis)</span><br>';
-                if (data.hx.immobile) t += '<span style="color:#dc2626">⚠️ New onset severe pain + immobile</span><br>';
+                if (data.hx.sciatica) t += '<span style="color:#b91c1c">⚠️ Sudden onset bilateral/progressing sciatica</span><br>';
+                if (data.hx.chronic)  t += '<span style="color:#b45309">Chronic neuro findings (&gt;6 weeks, stable)</span><br>';
+                if (data.hx.fracture) t += '<span style="color:#b91c1c">⚠️ Suspected spinal fracture (trauma/osteoporosis)</span><br>';
+                if (data.hx.immobile) t += '<span style="color:#b91c1c">⚠️ New onset severe pain + immobile</span><br>';
                 if (data.hx.notes) t += `History notes: ${data.hx.notes}<br>`;
                 t += '<br>';
 
@@ -936,10 +950,10 @@ function copyRichText() {
                 if (data.ces.sex)    cesSx.push('Sexual dysfunction');
 
                 if (cesSx.length === 0) {
-                    t += 'CES screen: <span style="color:#16a34a">Negative</span> — no bladder/bowel/saddle symptoms reported<br>';
+                    t += 'CES screen: <span style="color:#15803d">Negative</span> — no bladder/bowel/saddle symptoms reported<br>';
                 } else {
-                    t += `<span style="color:#dc2626;font-weight:bold">⚠️ POSITIVE CES: ${cesSx.join(', ')}</span><br>`;
-                    if (data.ces.duration === 'emergency') t += '<span style="color:#dc2626;font-weight:bold">Duration: ≤14 days or deteriorating → EMERGENCY PROTOCOL</span><br>';
+                    t += `<span style="color:#b91c1c;font-weight:bold">⚠️ POSITIVE CES: ${cesSx.join(', ')}</span><br>`;
+                    if (data.ces.duration === 'emergency') t += '<span style="color:#b91c1c;font-weight:bold">Duration: ≤14 days or deteriorating → EMERGENCY PROTOCOL</span><br>';
                     else if (data.ces.duration === 'clinic') t += 'Duration: &gt;14 days &amp; static → Spinal clinic referral<br>';
                     else t += 'Duration: [not specified]<br>';
                 }
@@ -950,11 +964,11 @@ function copyRichText() {
                 t += b('EXAMINATION') + '<br>';
                 t += `Temperature: ${val(data.exam.temp, 'not recorded')}°C &nbsp; `;
                 t += `Abdomen: ${val(data.exam.abdomen, 'not examined')}<br>`;
-                t += data.exam.saddle      ? '<span style="color:#dc2626;font-weight:bold">⚠️ Saddle anaesthesia present</span><br>' 
+                t += data.exam.saddle      ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Saddle anaesthesia present</span><br>' 
                                            : 'Saddle sensation: intact<br>';
-                t += data.exam.severe_motor ? '<span style="color:#dc2626;font-weight:bold">⚠️ Severe motor deficit (Grade ≤3)</span><br>' : '';
-                t += data.exam.hypertonia   ? '<span style="color:#dc2626;font-weight:bold">⚠️ Hypertonia / UMN signs present</span><br>' : '';
-                t += data.exam.tender       ? '<span style="color:#dc2626;font-weight:bold">⚠️ Vertebral tenderness (+ abnormal X-ray)</span><br>' : '';
+                t += data.exam.severe_motor ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Severe motor deficit (Grade ≤3)</span><br>' : '';
+                t += data.exam.hypertonia   ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Hypertonia / UMN signs present</span><br>' : '';
+                t += data.exam.tender       ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Vertebral tenderness (+ abnormal X-ray)</span><br>' : '';
                 t += '<br>';
 
                 // ── NEUROLOGY ─────────────────────────────────────────────────
@@ -962,7 +976,7 @@ function copyRichText() {
                 const slrR = data.neuro.slr_r || '—';
                 const slrL = data.neuro.slr_l || '—';
                 const slrPos = data.neuro.slr_pos;
-                t += `SLR: R ${slrR}° | L ${slrL}° — ${slrPos ? '<span style="color:#dc2626">Positive</span>' : '<span style="color:#16a34a">Negative</span>'}<br>`;
+                t += `SLR: R ${slrR}° | L ${slrL}° — ${slrPos ? '<span style="color:#b91c1c">Positive</span>' : '<span style="color:#15803d">Negative</span>'}<br>`;
                 t += `Tone: R: ${data.neuro.tone_r || '—'} | L: ${data.neuro.tone_l || '—'}<br>`;
 
                 // Power
@@ -975,7 +989,7 @@ function copyRichText() {
                         if (r !== '5' || lv !== '5') pTxt.push(`${l.label} ${r}/${lv}`);
                     });
                 }
-                t += pTxt.length === 0 ? '<span style="color:#16a34a">5/5 throughout (L2–S1)</span>' : pTxt.join(', ');
+                t += pTxt.length === 0 ? '<span style="color:#15803d">5/5 throughout (L2–S1)</span>' : pTxt.join(', ');
                 t += '<br>';
 
                 // Sensation
@@ -989,7 +1003,7 @@ function copyRichText() {
                         if (r !== 'Normal' || lv !== 'Normal') { sTxt.push(`${l.label} ${r}/${lv}`); abnSens = true; }
                     });
                 }
-                t += abnSens ? sTxt.join(', ') : '<span style="color:#16a34a">Normal throughout (L1–S4)</span>';
+                t += abnSens ? sTxt.join(', ') : '<span style="color:#15803d">Normal throughout (L1–S4)</span>';
                 t += '<br>';
 
                 // Reflexes
@@ -1000,7 +1014,7 @@ function copyRichText() {
                 const pR = data.neuro.reflex.p_r || '—';
                 const pL = data.neuro.reflex.p_l || '—';
                 t += `Reflexes (R/L): Knee ${kR}/${kL} | Ankle ${aR}/${aL} | Plantar ${pR}/${pL}<br>`;
-                t += `PR: Sensation: ${data.neuro.pr.sens || '<span style="color:#94a3b8">[not performed]</span>'} | Tone: ${data.neuro.pr.tone || '<span style="color:#94a3b8">[not performed]</span>'}<br>`;
+                t += `PR: Sensation: ${data.neuro.pr.sens || '<span style="color:#475569">[not performed]</span>'} | Tone: ${data.neuro.pr.tone || '<span style="color:#475569">[not performed]</span>'}<br>`;
                 t += '<br>';
 
                 // ── PLAN ──────────────────────────────────────────────────────
@@ -1014,7 +1028,7 @@ function copyRichText() {
                     });
                     t += '<br>';
                 } else {
-                    t += '<span style="color:#94a3b8">[Complete assessment above to generate clinical guidance]</span><br>';
+                    t += '<span style="color:#475569">[Complete assessment above to generate clinical guidance]</span><br>';
                 }
                 if (data.flags && data.flags.length > 0) t += 'Investigations: Bloods (FBC / U&amp;E / LFT / CRP / ESR / Bone profile)<br>';
                 if (data.hx.fracture) t += 'Investigations: CT/X-ray spine<br>';
