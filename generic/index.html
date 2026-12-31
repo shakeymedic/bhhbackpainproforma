@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Low Back Pain Assessment in the ED</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 4px; }
+        html { scroll-behavior: smooth; }
+        [id^="sec-"] { scroll-margin-top: 140px; }
+
+        input, textarea, select { border-color: #94a3b8; outline: none; transition: all 0.2s; }
+        input:focus, textarea:focus, select:focus { border-color: #2563eb; ring: 2px; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+
+        .rich-output {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #334155;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-height: 24rem;
+            overflow-y: auto;
+            white-space: pre-wrap; 
+        }
+        /* Updated to target spans with specific style if needed, though inline style is now used */
+        .rich-output span[style*="bold"] { color: #0f172a; }
+
+        /* Standard Buttons */
+        .std-btn { transition: all 0.1s; border-color: #cbd5e1; background-color: #f8fafc; color: #334155; }
+        .std-btn:hover { background-color: #e2e8f0; }
+        .std-btn.active { background-color: #2563eb; color: white; border-color: #1d4ed8; font-weight: 800; }
+
+        /* Neuro Toggle Buttons */
+        .neuro-btn {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #475569;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: all 0.1s;
+            min-width: 24px;
+            text-align: center;
+        }
+        .neuro-btn:hover { background-color: #f1f5f9; border-color: #94a3b8; }
+        .neuro-btn.active {
+            background-color: #2563eb; 
+            color: white; 
+            border-color: #1d4ed8;
+            font-weight: 800;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        /* Specific colors for Sensation Abnormalities if active */
+        .neuro-btn[data-val="Reduced"].active { background-color: #ea580c; border-color: #c2410c; }
+        .neuro-btn[data-val="Absent"].active { background-color: #dc2626; border-color: #b91c1c; }
+        .neuro-btn[data-val="Increased"].active { background-color: #7c3aed; border-color: #6d28d9; }
+
+
+        /* Flags */
+        .flag-btn { transition: all 0.1s; background-color: white; border-color: #fecaca; color: #7f1d1d; }
+        .flag-btn:hover { background-color: #fef2f2; }
+        .flag-btn.active { background-color: #dc2626; color: white; border-color: #991b1b; font-weight: 800; }
+
+        /* Nav */
+        .nav-link {
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.375rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: all 0.1s;
+            border: 1px solid transparent;
+            color: #475569;
+        }
+        .nav-link:hover { background-color: #e2e8f0; color: #0f172a; }
+        .nav-link.nav-red { color: #b91c1c; background: #fef2f2; border-color: #fee2e2; } .nav-link.nav-red:hover { background: #dc2626; color: white; }
+        .nav-link.nav-blue { color: #1d4ed8; background: #eff6ff; border-color: #dbeafe; } .nav-link.nav-blue:hover { background: #2563eb; color: white; }
+        .nav-link.nav-green { color: #15803d; background: #f0fdf4; border-color: #dcfce7; } .nav-link.nav-green:hover { background: #16a34a; color: white; }
+
+        /* Advice Boxes */
+        .advice-box { border-left-width: 8px; padding: 1.25rem; border-radius: 0.75rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); animation: popIn 0.3s ease-out; }
+        .advice-red { background-color: #fef2f2; border-color: #dc2626; color: #991b1b; }
+        .advice-orange { background-color: #fff7ed; border-color: #ea580c; color: #9a3412; }
+        .advice-blue { background-color: #eff6ff; border-color: #2563eb; color: #1e40af; }
+        
+        /* Guide / Education Boxes */
+        .guide-box {
+            display: none;
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: #0c4a6e;
+        }
+        .guide-box h4 { font-weight: 800; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.75rem; }
+        .guide-box p { margin-bottom: 0.5rem; }
+        .guide-box ul { list-style-type: disc; margin-left: 1.2rem; margin-bottom: 0.5rem; }
+        .guide-btn {
+            font-size: 0.7rem;
+            background-color: #e0f2fe;
+            color: #0284c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-left: 8px;
+            border: 1px solid #bae6fd;
+        }
+        .guide-btn:hover { background-color: #bae6fd; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+<style>
+/* ── SharePoint-safe two-column layout ───────────────────── */
+.app-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.25rem;
+    align-items: start;
+}
+.app-main-col {
+    min-width: 0;
+}
+.app-epr-col {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 82px);
+    overflow-y: auto;
+}
+@media print {
+    .app-epr-col { display: none !important; }
+    .app-grid { display: block !important; }
+}
+</style>
+<style>
+/* ── SharePoint-safe two-column layout ───────────────────── */
+.app-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.25rem;
+    align-items: start;
+}
+.app-main-col {
+    min-width: 0;
+}
+.app-epr-col {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 82px);
+    overflow-y: auto;
+}
+@media print {
+    .app-epr-col { display: none !important; }
+    .app-grid { display: block !important; }
+}
+</style>
+<style>
+/* Phones and narrow tablets: stack the Live Note under the form instead of beside it */
+@media screen and (max-width: 899px) {
+    .app-grid { grid-template-columns: minmax(0, 1fr); }
+    .app-epr-col { position: static; max-height: none; overflow: visible; }
+}
+</style>
+    <link rel="stylesheet" href="../tailwind.bundle.css">
+    <!-- Install as an app (PWA) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#005eb8">
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Back Pain">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<style id="a11y-fixes">
+/* Accessibility: text contrast of at least 4.5:1 (WCAG 2.2 AA 1.4.3) */
+html .text-slate-400,html .text-slate-500,html .text-gray-400,html .text-gray-500{color:#475569}
+html [class*="bg-slate-7"] .text-slate-400,html [class*="bg-slate-8"] .text-slate-400,html [class*="bg-slate-9"] .text-slate-400,html [class*="bg-slate-7"] .text-slate-500,html [class*="bg-slate-8"] .text-slate-500,html [class*="bg-slate-9"] .text-slate-500,html [class*="bg-gray-7"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-400,html [class*="bg-gray-9"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-500,html [class*="bg-gray-9"] .text-gray-500{color:#cbd5e1}
+html .text-green-600{color:#15803d}
+html .peer:checked~.peer-checked\:bg-green-500,html .peer:checked~.peer-checked\:bg-green-600{background-color:#15803d}
+html .peer:checked~.peer-checked\:bg-red-500{background-color:#dc2626}
+html .peer:checked~.peer-checked\:bg-orange-500{background-color:#c2410c}
+html .peer:checked~.peer-checked\:bg-sky-600{background-color:#0369a1}
+html .peer:checked~.peer-checked\:bg-slate-500{background-color:#475569}
+html .peer:checked~.peer-checked\:bg-yellow-500,html .peer:checked~.peer-checked\:bg-amber-500{color:#0f172a}
+html .guide-btn{color:#0369a1}
+html .text-blue-600{color:#1d4ed8}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased pb-20">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-300">
+        <div class="container mx-auto px-4 py-2">
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center gap-3">
+                    <img src="https://raw.githubusercontent.com/shakeymedic/wmem/main/emevidence_logo.png" alt="EM Evidence logo" width="44" height="44" style="height:44px;width:44px;flex-shrink:0;object-fit:contain" onerror="this.style.display='none'">
+                    <div>
+                        <h1 class="text-lg md:text-xl font-black text-slate-900 leading-tight">Back Pain Assessment <span class="text-[10px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border align-middle ml-1">EM Evidence</span></h1>
+                        <p class="text-[10px] text-green-600 font-bold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Auto-save Active
+                        </p>
+                    </div>
+                </div>
+                <button id="resetData" class="px-3 py-1 text-[10px] font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded transition uppercase">Reset Form</button>
+            </div>
+
+            <nav class="flex flex-wrap items-center gap-1.5 md:gap-2 pb-1">
+                <a href="#sec-details" class="nav-link bg-slate-50 border-slate-200">ID</a>
+                <span class="w-px h-4 bg-slate-300 mx-0.5"></span>
+                <a href="#sec-redflags" class="nav-link nav-red">Red Flags</a>
+                <a href="#sec-ces" class="nav-link nav-red">CES</a>
+                <a href="#sec-history" class="nav-link nav-blue">Hx</a>
+                <a href="#sec-exam" class="nav-link nav-blue">Exam</a>
+                <a href="#sec-neuro" class="nav-link nav-blue">Neuro</a>
+                <span class="w-px h-4 bg-slate-300 mx-0.5"></span>
+                <a href="#sec-plan" class="nav-link nav-green">Plan</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+        <div class="app-grid">
+            
+            <div class="app-main-col flex flex-col space-y-6">
+
+                <div id="proFormaAdviceTop" class="hidden"></div>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-400" id="sec-details">
+                    <h2 class="text-lg font-bold text-slate-900 mb-3">Assessment Timestamp</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-2 gap-3">
+                        <div class="col-span-2 md:col-span-2 grid grid-cols-2 gap-2">
+                            <input type="date" id="assessmentDate" aria-label="Assessment date" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium">
+                            <input type="time" id="assessmentTime" aria-label="Assessment time" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border-2 border-slate-300 border-l-[8px] border-l-red-600" id="sec-redflags">
+                    <h3 class="text-xl font-black text-red-700 mb-4">General History (Malignancy/Infection)</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+                        <button type="button" class="flag-btn px-4 py-3 border rounded-lg text-sm font-bold text-left flex items-center justify-between" data-flag="Cancer">
+                            <span>History of Cancer</span><span class="w-4 h-4 rounded-full border border-red-200 bg-white check-indicator"></span>
+                        </button>
+                        <button type="button" class="flag-btn px-4 py-3 border rounded-lg text-sm font-bold text-left flex items-center justify-between" data-flag="Weight Loss">
+                            <span>Unexplained Weight Loss</span><span class="w-4 h-4 rounded-full border border-red-200 bg-white check-indicator"></span>
+                        </button>
+                        <button type="button" class="flag-btn px-4 py-3 border rounded-lg text-sm font-bold text-left flex items-center justify-between" data-flag="Immunosuppression">
+                            <span>Immunosuppression</span><span class="w-4 h-4 rounded-full border border-red-200 bg-white check-indicator"></span>
+                        </button>
+                        <button type="button" class="flag-btn px-4 py-3 border rounded-lg text-sm font-bold text-left flex items-center justify-between" data-flag="Steroids">
+                            <span>Prolonged Steroids</span><span class="w-4 h-4 rounded-full border border-red-200 bg-white check-indicator"></span>
+                        </button>
+                        <button type="button" class="flag-btn px-4 py-3 border rounded-lg text-sm font-bold text-left flex items-center justify-between" data-flag="IVDU">
+                            <span>Intravenous Drug Use</span><span class="w-4 h-4 rounded-full border border-red-200 bg-white check-indicator"></span>
+                        </button>
+                        <button type="button" class="flag-btn px-4 py-3 border rounded-lg text-sm font-bold text-left flex items-center justify-between" data-flag="Pain Rest">
+                            <span>Pain not relieved by rest</span><span class="w-4 h-4 rounded-full border border-red-200 bg-white check-indicator"></span>
+                        </button>
+                    </div>
+                    <div class="hidden p-3 bg-red-50 border border-red-200 rounded text-xs text-red-900 font-medium" id="bloods_advice">
+                        ⚠️ <span style="font-weight:bold">ACTION:</span> Request Bloods (FBC, ESR, CRP, U&Es, Creatinine, Liver, Bone). Follow NICE NG234 and your local metastatic spinal cord compression (MSCC) pathway.
+                    </div>
+                </section>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border-2 border-slate-300 border-l-[8px] border-l-orange-500" id="sec-ces">
+                    <div class="flex items-center gap-2 mb-2">
+                        <h3 class="text-xl font-black text-orange-700">Cauda Equina Syndrome Screen</h3>
+                        <button type="button" class="guide-btn" onclick="toggleGuide('guide-ces')">? GUIDE</button>
+                    </div>
+
+                    <div id="guide-ces" class="guide-box">
+                        <h4>Assessing Cauda Equina Syndrome (CES)</h4>
+                        <p>Ask specifically about subjective changes in function. Symptoms are often vague in early stages (CESI - Incomplete).</p>
+                        <ul>
+                            <li><strong>Bladder:</strong> Difficulty initiating flow, poor stream, loss of sensation of flow, or incontinence (late sign).</li>
+                            <li><strong>Bowels:</strong> Incontinence or loss of sensation of rectal fullness/passing wind.</li>
+                            <li><strong>Sexual Function:</strong> Change in erection/ejaculation or vaginal sensation.</li>
+                            <li><strong>Saddle Sensation:</strong> Numbness when wiping or sitting.</li>
+                        </ul>
+                    </div>
+
+                    <p class="text-xs text-slate-500 mb-4">Suspect CES if any of the following are present:</p>
+                    
+                    <div class="space-y-2 mb-4">
+                        <label class="flex items-center space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg cursor-pointer hover:bg-orange-100 transition">
+                            <input type="checkbox" id="ces_urine" class="w-5 h-5 text-orange-600 rounded border-gray-400 focus:ring-orange-500">
+                            <span class="font-bold text-orange-900 text-sm">Difficulty initiating micturition or impaired sensation</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg cursor-pointer hover:bg-orange-100 transition">
+                            <input type="checkbox" id="ces_rectal" class="w-5 h-5 text-orange-600 rounded border-gray-400 focus:ring-orange-500">
+                            <span class="font-bold text-orange-900 text-sm">Loss of sensation of rectal fullness</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg cursor-pointer hover:bg-orange-100 transition">
+                            <input type="checkbox" id="ces_saddle" class="w-5 h-5 text-orange-600 rounded border-gray-400 focus:ring-orange-500">
+                            <span class="font-bold text-orange-900 text-sm">Altered perianal, perineal or genital sensation</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg cursor-pointer hover:bg-orange-100 transition">
+                            <input type="checkbox" id="ces_sex" class="w-5 h-5 text-orange-600 rounded border-gray-400 focus:ring-orange-500">
+                            <span class="font-bold text-orange-900 text-sm">Sexual dysfunction (erection/ejaculation/vaginal sensation)</span>
+                        </label>
+                    </div>
+
+                    <div id="ces_logic_container" class="hidden animate-fade-in border-t border-orange-200 pt-4">
+                        <p class="text-xs font-black text-slate-600 uppercase mb-2">Symptom Duration (Mandatory)</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="ces_duration" value="emergency" class="peer sr-only">
+                                <div class="p-3 border-2 rounded-lg text-center text-sm font-bold text-slate-500 border-slate-300 peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-800 transition">
+                                    &le; 14 Days OR Deteriorating
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="ces_duration" value="clinic" class="peer sr-only">
+                                <div class="p-3 border-2 rounded-lg text-center text-sm font-bold text-slate-500 border-slate-300 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-800 transition">
+                                    &ge; 15 Days AND Stable
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-400" id="sec-history">
+                    <h2 class="text-lg font-bold text-slate-900 mb-3">Specific Back Pain History</h2>
+                    
+                    <div class="space-y-3">
+                        <div class="p-3 border border-slate-300 rounded-lg bg-slate-50">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="hx_sciatica" class="w-5 h-5 text-blue-600 rounded border-gray-400">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Sudden onset bilateral sciatic / radicular pain</span>
+                                    <span class="text-xs text-slate-500">Or unilateral pain progressed to bilateral</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="p-3 border border-slate-300 rounded-lg bg-slate-50">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="hx_fracture" class="w-5 h-5 text-blue-600 rounded border-gray-400">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Suspected Spinal Fracture</span>
+                                    <span class="text-xs text-slate-500">Trauma related to age OR fragility fracture (Osteoporosis/Elderly)</span>
+                                </div>
+                            </label>
+                            <div class="mt-2 text-xs text-blue-800 font-bold hidden pl-8" id="fracture_advice">
+                                ACTION: X-Ray or CT. Consider MRI if neuro deficit. Discuss with Senior (ST4+).
+                            </div>
+                        </div>
+
+                        <div class="p-3 border border-slate-300 rounded-lg bg-slate-50">
+                             <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="hx_chronic" class="w-5 h-5 text-blue-600 rounded border-gray-400">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Neurological findings persisting &gt; 6 weeks</span>
+                                    <span class="text-xs text-slate-500">Without red flags (mild weakness 4/5 or 5/5) OR Sciatic leg pain reproduced by passive SLR</span>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="p-3 border border-slate-300 rounded-lg bg-slate-50">
+                             <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="hx_immobile" class="w-5 h-5 text-blue-600 rounded border-gray-400">
+                                <span class="font-bold text-slate-800 text-sm">New onset severe pain AND unable to mobilise independently</span>
+                            </label>
+                        </div>
+                    </div>
+                    <textarea id="hx_notes" rows="2" class="w-full px-3 py-2 mt-4 border border-slate-400 rounded-md text-sm font-medium" placeholder="Additional History notes..."></textarea>
+                </section>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-400" id="sec-exam">
+                    <h2 class="text-lg font-bold text-slate-900 mb-3">Examination: General</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Temperature</label>
+                            <div class="relative">
+                                <input type="number" id="ex_temp" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-bold" placeholder="36.5">
+                                <span class="absolute right-3 top-2 text-slate-500 text-sm">°C</span>
+                            </div>
+                        </div>
+                        <div class="flex items-end pb-2">
+                            <div class="text-xs text-slate-500 leading-tight">If > 37.8°C with spinal pain, consider infection/discitis.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Abdomen</label>
+                         <input type="text" id="ex_abdomen" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium" placeholder="Check for palpable bladder / masses">
+                    </div>
+                    
+                    <div class="space-y-2">
+                         <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="ex_saddle" class="w-5 h-5 text-red-600 rounded border-gray-400">
+                                <span class="font-bold text-red-900 text-sm">Saddle Anaesthesia / Paraesthesia</span>
+                            </label>
+                        </div>
+                         <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="ex_severe_motor" class="w-5 h-5 text-red-600 rounded border-gray-400">
+                                <span class="font-bold text-red-900 text-sm">Severe/Progressive Motor Deficit (Grade 3 or less)</span>
+                            </label>
+                        </div>
+                        <div class="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="ex_hypertonia" class="w-5 h-5 text-orange-600 rounded border-gray-400">
+                                <span class="font-bold text-orange-900 text-sm">Hypertonia in legs / UMN signs</span>
+                            </label>
+                        </div>
+                        <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                             <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="checkbox" id="ex_tender" class="w-5 h-5 text-yellow-600 rounded border-gray-400">
+                                <div>
+                                    <span class="font-bold text-yellow-900 text-sm block">Non-traumatic Vertebral Tenderness on percussion</span>
+                                    <span class="text-xs text-yellow-800">AND X-Ray is abnormal</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border-2 border-slate-300 border-l-[8px] border-l-blue-600" id="sec-neuro">
+                    <h2 class="text-xl font-black text-blue-800 mb-4">Neurology Assessment</h2>
+                    
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-200 mb-4">
+                        <div class="flex justify-between items-center mb-2">
+                             <div class="flex items-center gap-2">
+                                <p class="text-xs font-black text-blue-900 uppercase">Passive SLR</p>
+                                <button type="button" class="guide-btn" onclick="toggleGuide('guide-slr')">? GUIDE</button>
+                             </div>
+                             <label class="flex items-center space-x-2 cursor-pointer bg-white px-2 py-1 rounded border border-blue-200">
+                                <input type="checkbox" id="slr_positive" class="text-blue-600 rounded">
+                                <span class="text-xs font-bold text-blue-800">SLR Positive?</span>
+                             </label>
+                        </div>
+
+                        <div id="guide-slr" class="guide-box">
+                            <h4>Straight Leg Raise Test (L4-S1 Nerve Root Tension)</h4>
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1">
+                                    <p><strong>Goal:</strong> Test for mechanical tension of the lumbosacral nerve roots.</p>
+                                    <p><strong>Technique:</strong> Patient supine. Passive hip flexion with knee extended.</p>
+                                    <p><strong>Positive Result:</strong> Reproduction of patient's <em>familiar</em> leg pain (radicular) between 30-70° of elevation. Back pain alone is negative.</p>
+                                    <p><strong>Sensitisation:</strong> If pain occurs, lower leg slightly until pain eases, then Dorsiflex foot. Return of pain confirms neural tissue origin.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm w-10">Right</span>
+                                <input type="number" id="slr_r" class="w-full px-2 py-1 border border-blue-300 rounded text-sm font-bold" placeholder="deg">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm w-10">Left</span>
+                                <input type="number" id="slr_l" class="w-full px-2 py-1 border border-blue-300 rounded text-sm font-bold" placeholder="deg">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+                        <p class="text-xs font-black text-slate-600 uppercase mb-2">Leg Tone</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase mb-1">Right</label>
+                                <select id="tone_r" aria-label="Tone, right leg" class="w-full text-xs border rounded p-1 font-bold">
+                                    <option value="Normal">Normal</option>
+                                    <option value="Increased">Increased (Hypertonia)</option>
+                                    <option value="Decreased">Decreased</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase mb-1">Left</label>
+                                <select id="tone_l" aria-label="Tone, left leg" class="w-full text-xs border rounded p-1 font-bold">
+                                    <option value="Normal">Normal</option>
+                                    <option value="Increased">Increased (Hypertonia)</option>
+                                    <option value="Decreased">Decreased</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5 overflow-x-auto">
+                        <div class="flex items-center gap-2 mb-2">
+                            <p class="text-xs font-black text-slate-600 uppercase">Power (L2-S1)</p>
+                            <button type="button" class="guide-btn" onclick="toggleGuide('guide-power')">? GUIDE</button>
+                        </div>
+                        
+                        <div id="guide-power" class="guide-box">
+                             <h4>Myotomes Testing Guide</h4>
+                             <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1">
+                                    <ul>
+                                        <li><strong>L2:</strong> Hip Flexion (Iliopsoas) - "Lift knee to chest against resistance"</li>
+                                        <li><strong>L3:</strong> Knee Extension (Quadriceps) - "Straighten leg against resistance"</li>
+                                        <li><strong>L4:</strong> Ankle Dorsiflexion (Tibialis Anterior) - "Pull foot up"</li>
+                                        <li><strong>L5:</strong> Great Toe Extension (EHL) - "Pull big toe up"</li>
+                                        <li><strong>S1:</strong> Ankle Plantarflexion/Eversion - "Push foot down like a pedal"</li>
+                                    </ul>
+                                </div>
+                             </div>
+                        </div>
+
+                        <table class="w-full text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <th class="p-2 text-left border border-slate-200">Level / Action</th>
+                                    <th class="p-2 border border-slate-200 text-center">Right</th>
+                                    <th class="p-2 border border-slate-200 text-center">Left</th>
+                                </tr>
+                            </thead>
+                            <tbody id="power_grid_body">
+                                </tbody>
+                        </table>
+                        <p class="text-[10px] text-slate-400 mt-1 italic font-medium">0=Paralysis, 1=Flicker, 2=Grav Elim, 3=Anti-Grav, 4=Resistance, 5=Normal</p>
+                    </div>
+
+                    <div class="mb-5 overflow-x-auto">
+                        <div class="flex items-center gap-2 mb-2">
+                             <p class="text-xs font-black text-slate-600 uppercase">Sensation (L1-S4)</p>
+                             <button type="button" class="guide-btn" onclick="toggleGuide('guide-sens')">? GUIDE</button>
+                        </div>
+                        
+                        <div id="guide-sens" class="guide-box">
+                            <h4>Dermatome Landmarks (ASIA Points)</h4>
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <div class="flex-1">
+                                    <ul>
+                                        <li><strong>L1:</strong> Upper anterior thigh (Inguinal)</li>
+                                        <li><strong>L2:</strong> Mid-anterior thigh</li>
+                                        <li><strong>L3:</strong> Medial femoral condyle (knee)</li>
+                                        <li><strong>L4:</strong> Medial malleolus</li>
+                                        <li><strong>L5:</strong> Dorsum of foot at 3rd MTP joint</li>
+                                        <li><strong>S1:</strong> Lateral heel</li>
+                                        <li><strong>S2:</strong> Midline popliteal fossa</li>
+                                        <li><strong>S3:</strong> Ischial tuberosity</li>
+                                        <li><strong>S4-5:</strong> Perianal area</li>
+                                    </ul>
+                                </div>
+                                <div class="w-48 flex-shrink-0">
+                                     <img src="../ASIA_sensory_points.png" alt="ASIA Sensory Points" class="w-full h-auto rounded border border-slate-300 bg-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <th class="p-2 text-left border border-slate-200">Dermatome</th>
+                                    <th class="p-2 border border-slate-200 text-center">Right</th>
+                                    <th class="p-2 border border-slate-200 text-center">Left</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sens_grid_body">
+                                </tbody>
+                        </table>
+                        <p class="text-[10px] text-slate-400 mt-1 italic font-medium">N=Normal, Red=Reduced, Inc=Increased, Abs=Absent</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <p class="text-xs font-black text-slate-600 uppercase">Reflexes</p>
+                                <button type="button" class="guide-btn" onclick="toggleGuide('guide-reflex')">?</button>
+                            </div>
+                            
+                            <div id="guide-reflex" class="guide-box">
+                                <h4>Reflex Testing</h4>
+                                <p><strong>Knee Jerk (L3/4):</strong> Tap patellar tendon.</p>
+                                <p><strong>Ankle Jerk (S1):</strong> Dorsiflex foot slightly, tap Achilles.</p>
+                                <p><strong>Plantar (Babinski):</strong> Stroke lateral sole heel to toe. <br>Normal = Flexion (Down). <br>Abnormal (UMN) = Extension/Fanning (Up).</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="grid grid-cols-3 gap-1 items-center">
+                                    <span class="text-xs font-bold">Knee (L3/4)</span>
+                                    <select id="ref_knee_r" aria-label="Knee reflex (L3/4), right" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                    <select id="ref_knee_l" aria-label="Knee reflex (L3/4), left" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1 items-center">
+                                    <span class="text-xs font-bold">Ankle (L5/S1)</span>
+                                    <select id="ref_ank_r" aria-label="Ankle reflex (L5/S1), right" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                    <select id="ref_ank_l" aria-label="Ankle reflex (L5/S1), left" class="text-xs border rounded"><option value="-">-</option><option value="Normal">Normal</option><option value="Reduced">Reduced</option><option value="Absent">Absent</option><option value="Brisk">Brisk</option></select>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1 items-center">
+                                    <span class="text-xs font-bold">Plantar (UMN)</span>
+                                    <select id="ref_pl_r" aria-label="Plantar response, right" class="text-xs border rounded"><option value="-">-</option><option value="Down">Down</option><option value="Up">Up</option><option value="Equiv">Equiv</option></select>
+                                    <select id="ref_pl_l" aria-label="Plantar response, left" class="text-xs border rounded"><option value="-">-</option><option value="Down">Down</option><option value="Up">Up</option><option value="Equiv">Equiv</option></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                            <p class="text-xs font-black text-slate-600 uppercase mb-2">PR Exam (optional)</p>
+                            <p class="text-[10px] text-slate-500 mb-2">A digital rectal exam is not needed to diagnose CES. Record subjective perianal sensation.</p>
+                            <div class="mb-2">
+                                <label class="block text-xs font-bold mb-1">PR Sensation</label>
+                                <select id="pr_sens" aria-label="PR Sensation" class="w-full text-xs border rounded p-1 font-bold">
+                                    <option value="Not Tested">Not Tested</option>
+                                    <option value="Normal">Normal</option>
+                                    <option value="Reduced">Reduced</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="Increased">Increased</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">PR Tone</label>
+                                <select id="pr_tone" aria-label="PR Tone" class="w-full text-xs border rounded p-1 font-bold">
+                                    <option value="Not Tested">Not Tested</option>
+                                    <option value="Normal">Normal</option>
+                                    <option value="Reduced">Reduced</option>
+                                    <option value="Absent">Absent</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-400" id="sec-plan">
+                    <h2 class="text-lg font-bold text-slate-900 mb-3">Plan & Disposition</h2>
+                    
+                    <textarea id="plan_notes" rows="4" class="w-full px-3 py-2 border border-slate-400 rounded-md text-sm font-medium mb-4" placeholder="Management Plan..."></textarea>
+
+                    <p class="text-xs font-black text-slate-700 uppercase mb-2">Disposition</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                            <button class="std-btn px-4 py-2 border rounded text-xs font-bold" data-disp="Discharge">Discharge</button>
+                            <button class="std-btn px-4 py-2 border rounded text-xs font-bold" data-disp="Spinal Clinic">MSK / Spinal Assessment Service</button>
+                            <button class="std-btn px-4 py-2 border rounded text-xs font-bold" data-disp="T&O">T&O Referral</button>
+                            <button class="std-btn px-4 py-2 border rounded text-xs font-bold" data-disp="Neurosurg">Neurosurgery</button>
+                            <button class="std-btn px-4 py-2 border rounded text-xs font-bold" data-disp="Admit">Admit</button>
+                    </div>
+                </section>
+                
+                <div id="proFormaAdviceBottom" class="hidden mt-6"></div>
+
+                <section class="bg-slate-200 p-4 rounded-lg text-xs text-slate-600 mt-6">
+                    <p class="font-bold">Links / Resources:</p>
+                    <p>Cauda Equina Patient Info (Multi-language): <a href="https://www.macpweb.org/learning-resources/cauda-equina-information-cards.aspx" target="_blank" class="text-blue-600 underline">macpweb.org</a></p>
+                    <p>Physio-pedia SLR: <a href="https://www.physio-pedia.com/Straight_Leg_Raise_Test" target="_blank" class="text-blue-600 underline">physio-pedia.com</a></p>
+                </section>
+
+                <footer class="mt-8 py-8 text-center border-t border-slate-300">
+                    <p class="text-xs text-slate-500 font-bold mb-1">EM Evidence · general version (not specific to any Trust)</p>
+                    <p class="text-[10px] text-slate-400">Follow your own Trust&#39;s pathway for MRI access, transfer and referral.</p>
+                    <p class="text-[10px] text-slate-400">Key references: GIRFT National Suspected Cauda Equina Syndrome Pathway (updated March 2026); NICE NG59 (low back pain and sciatica); NICE NG234 (spinal metastases and MSCC).</p>
+                    <p class="text-xs text-slate-500 font-bold mt-1">Educational aid to support, not replace, clinical judgement.</p>
+                </footer>
+            </div>
+
+            <div class="app-epr-col no-print">
+                <div class="space-y-6">
+                    <section class="bg-white p-4 rounded-xl shadow-lg border border-slate-300">
+                        <div class="flex justify-between items-center mb-3">
+                            <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Live Note</h2>
+                            <button id="copy-rich-text-btn" class="px-3 py-1 text-xs font-bold bg-blue-600 text-white rounded hover:bg-blue-700 transition shadow-sm">Copy</button>
+                        </div>
+                        <div id="epr-output" contenteditable="true" class="rich-output focus:ring-2 ring-blue-500 ring-offset-2"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+function copyRichText() {
+    var el = document.getElementById('epr-output');
+    if (!el) return;
+    var htmlContent = el.innerHTML;
+    var plainText = el.innerText;
+    var copyBtn = document.getElementById('copy-rich-text-btn');
+    function flashBtn(ok) {
+        if (!copyBtn) return;
+        var orig = copyBtn.textContent;
+        copyBtn.textContent = ok ? '\u2713 Copied!' : 'Copy failed';
+        copyBtn.style.background = ok ? '#16a34a' : '#dc2626';
+        setTimeout(function() {
+            copyBtn.textContent = orig;
+            copyBtn.style.background = '';
+        }, 1500);
+    }
+    if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([
+            new ClipboardItem({
+                'text/html':  new Blob([htmlContent], { type: 'text/html' }),
+                'text/plain': new Blob([plainText],  { type: 'text/plain' })
+            })
+        ]).then(function() { flashBtn(true); })
+          .catch(function() {
+            navigator.clipboard.writeText(plainText)
+                .then(function() { flashBtn(true); })
+                .catch(function() { flashBtn(false); });
+        });
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(plainText)
+            .then(function() { flashBtn(true); })
+            .catch(function() { flashBtn(false); });
+    } else {
+        try {
+            var range = document.createRange();
+            range.selectNodeContents(el);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand('copy');
+            sel.removeAllRanges();
+            flashBtn(true);
+        } catch(e) { flashBtn(false); }
+    }
+}
+
+
+        // Global Toggle Function for Guides
+        function toggleGuide(id) {
+            const el = document.getElementById(id);
+            if(el.style.display === 'block') el.style.display = 'none';
+            else el.style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONSTANTS ---
+            const powerLevels = [
+                { id: 'l2', label: 'L2 (Hip Flex)' },
+                { id: 'l3', label: 'L3 (Knee Ext)' },
+                { id: 'l4', label: 'L4 (Foot DF)' },
+                { id: 'l5', label: 'L5 (Toe DF)' },
+                { id: 's1k', label: 'S1 (Knee Flex)' },
+                { id: 's1p', label: 'S1 (Plant Flex)' }
+            ];
+
+            const sensLevels = [
+                { id: 'l1', label: 'L1 (Groin)' },
+                { id: 'l2', label: 'L2 (Mid-anterior thigh)' },
+                { id: 'l3', label: 'L3 (Medial femoral condyle)' },
+                { id: 'l4', label: 'L4 (Medial malleolus)' },
+                { id: 'l5', label: 'L5 (Dorsum of foot, 3rd MTP)' },
+                { id: 's1', label: 'S1 (Lateral heel)' },
+                { id: 's2', label: 'S2 (Popliteal fossa)' },
+                { id: 's3', label: 'S3 (Ischial tuberosity)' },
+                { id: 's4', label: 'S4-5 (Perianal)' }
+            ];
+
+            // --- STATE ---
+            let data = {
+                pt: { date:'', time:'' },
+                flags: [],
+                ces: { urine: false, rectal: false, saddle: false, sex: false, duration: '', rec: '' },
+                hx: { sciatica: false, chronic: false, fracture: false, immobile: false, notes: '' },
+                exam: { temp: '', abdomen: '', saddle: false, severe_motor: false, hypertonia: false, tender: false },
+                neuro: { slr_r: '', slr_l: '', slr_pos: false, tone_r: 'Normal', tone_l: 'Normal', power: {}, sens: {}, reflex: {}, pr: {sens:'Not Tested', tone:'Not Tested'} },
+                plan: { notes: '', disp: '', generatedAdvice: [] }
+            };
+
+            // --- BUILD GRIDS ---
+            const pBody = document.getElementById('power_grid_body');
+            powerLevels.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2 border border-slate-200 font-bold text-slate-700">${p.label}</td>
+                    <td class="p-2 border border-slate-200 neuro-cell"><div class="flex gap-1 justify-center" data-group="power" data-side="r" data-lvl="${p.id}">${genBtns([5,4,3,2,1,0], 5)}</div></td>
+                    <td class="p-2 border border-slate-200 neuro-cell"><div class="flex gap-1 justify-center" data-group="power" data-side="l" data-lvl="${p.id}">${genBtns([5,4,3,2,1,0], 5)}</div></td>
+                `;
+                pBody.appendChild(tr);
+            });
+
+            const sBody = document.getElementById('sens_grid_body');
+            sensLevels.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2 border border-slate-200 font-bold text-slate-700">${s.label}</td>
+                    <td class="p-2 border border-slate-200 neuro-cell"><div class="flex gap-1 justify-center" data-group="sens" data-side="r" data-lvl="${s.id}">${genBtns(['Normal','Reduced','Absent','Increased'], 'Normal')}</div></td>
+                    <td class="p-2 border border-slate-200 neuro-cell"><div class="flex gap-1 justify-center" data-group="sens" data-side="l" data-lvl="${s.id}">${genBtns(['Normal','Reduced','Absent','Increased'], 'Normal')}</div></td>
+                `;
+                sBody.appendChild(tr);
+            });
+
+            function genBtns(opts, def) {
+                return opts.map(o => {
+                    const label = (o === 'Normal') ? 'N' : (o === 'Reduced' ? 'Red' : (o === 'Absent' ? 'Abs' : (o === 'Increased' ? 'Inc' : o)));
+                    return `<button class="neuro-btn ${o == def ? 'active' : ''}" data-val="${o}">${label}</button>`;
+                }).join('');
+            }
+
+            // Defaults
+            document.getElementById('assessmentDate').valueAsDate = new Date();
+            document.getElementById('assessmentTime').value = new Date().toTimeString().slice(0,5);
+            data.pt.date = document.getElementById('assessmentDate').value;
+            data.pt.time = document.getElementById('assessmentTime').value;
+
+            // --- LOAD & INIT ---
+            loadState();
+            setupListeners();
+            updateAll();
+
+            // --- CORE LOGIC ---
+
+            function updateAll() {
+                // 1. CES Toggle
+                const hasCesSx = data.ces.urine || data.ces.rectal || data.ces.saddle || data.ces.sex;
+                document.getElementById('ces_logic_container').classList.toggle('hidden', !hasCesSx);
+
+                // 2. Logic Engine
+                runLogicEngine();
+
+                // 3. Render Note
+                renderNote();
+
+                saveState();
+            }
+
+            function runLogicEngine() {
+                const adviceDivTop = document.getElementById('proFormaAdviceTop');
+                const adviceDivBottom = document.getElementById('proFormaAdviceBottom');
+                let advices = [];
+                let level = 'none'; // none, routine, urgent, critical
+
+                // A. EMERGENCY PROTOCOL (Red)
+                const cesEmerg = (data.ces.urine || data.ces.rectal || data.ces.saddle || data.ces.sex) && (data.ces.duration === 'emergency');
+                const calcSevereMotor = checkSevereMotor();
+                const motorEmerg = data.exam.severe_motor || calcSevereMotor;
+
+                if (cesEmerg || data.exam.saddle || motorEmerg) {
+                    level = 'critical';
+                    let reason = [];
+                    if(cesEmerg) reason.push("CES Symptoms (Acute/Deteriorating)");
+                    if(data.exam.saddle) reason.push("Saddle Anaesthesia");
+                    if(motorEmerg) reason.push("Severe Motor Deficit (Grade \u2264 3)");
+
+                    advices.push({
+                        type: 'red',
+                        title: '🚨 EMERGENCY MRI PROTOCOL',
+                        text: `
+                            <ul class="list-decimal ml-4 text-sm font-bold">
+                                <li>Keep patient nil by mouth (in case emergency surgery is needed).</li>
+                                <li>Bladder scan is an adjunct only: do not use it to decide on MRI. If unable to void and bladder volume > 600 ml, catheterise (document if sensate, catheter tug). If able to void, record pre-void volume and post-void residual (PVR &lt; 200 ml does not exclude CES).</li>
+                                <li>Arrange emergency MRI as soon as possible and within 4 hours of the request (CES sequences; if no compression, add sagittal T2 of the cervical and thoracic spine).</li>
+                                <li>If emergency MRI is not available on site, follow your local pathway to transfer the patient to the nearest hospital with emergency MRI.</li>
+                                <li>Refer to your spinal surgical service (neurosurgery or orthopaedic spinal) as your local pathway says.</li>
+                                <li>Admit under the team named in your local pathway while the MRI result is awaited.</li>
+                            </ul>
+                            <div class="mt-2 text-xs italic">Triggers: ${reason.join(', ')}</div>
+                        `
+                    });
+                }
+
+                // B. URGENT / SENIOR REVIEW (Orange)
+                if(data.exam.temp && parseFloat(data.exam.temp) > 37.8) {
+                    advices.push({ type: 'orange', title: '⚠️ FEVER (>37.8°C)', text: `Consider spinal infection/discitis.<br>Discuss with ED Senior (ST4+). Consider imaging.` });
+                }
+                
+                if(data.exam.hypertonia) {
+                    advices.push({ type: 'orange', title: '⚠️ HYPERTONIA / UMN SIGNS', text: `Consider malignancy.<br>Discuss with ED Senior. Consider Whole Spine MRI + Head MRI (Agree time, not <4h target). Neurology opinion.` });
+                }
+
+                if(data.exam.tender) {
+                    advices.push({ type: 'orange', title: '⚠️ VERTEBRAL TENDERNESS (+ Abnormal X-Ray)', text: `Discuss with Senior (ST4+). Consider imaging.` });
+                }
+
+                if(data.hx.fracture) {
+                    advices.push({ type: 'orange', title: '⚠️ SUSPECTED FRACTURE', text: `X-Ray or CT. Consider MRI if neuro deficit.<br>Discuss with Senior (ST4+).` });
+                }
+
+                if(data.hx.immobile) {
+                    advices.push({ type: 'orange', title: '⚠️ SEVERE PAIN + IMMOBILE', text: `A > M > D (Analgesia > Mobilise > Discharge).<br>If unable: Refer T&O.` });
+                }
+
+                // C. ROUTINE / SPINAL CLINIC (Blue) - ONLY ADD IF NOT CRITICAL
+                if (level !== 'critical') {
+                    if ((data.ces.urine || data.ces.rectal || data.ces.saddle || data.ces.sex) && data.ces.duration === 'clinic') {
+                        advices.push({ type: 'blue', title: 'ℹ️ URGENT MSK / SPINAL REFERRAL (CES symptoms over 2 weeks, now static)', text: `Refer urgently (to be seen within 2 weeks) to your MSK triage or spinal assessment service.<br>Safety-net: give the MACP cauda equina warning card and video link. Return to the ED immediately with new or worsening bladder, bowel, saddle or sexual symptoms, or leg weakness.` });
+                    }
+                    if (data.hx.sciatica) {
+                        advices.push({ type: 'blue', title: 'ℹ️ URGENT MSK / SPINAL REFERRAL (Bilateral Sciatica)', text: `Refer urgently (to be seen within 2 weeks) to your MSK triage or spinal assessment service.<br>Safety-net: give the MACP cauda equina warning card and video link. Return to the ED immediately with new or worsening bladder, bowel, saddle or sexual symptoms, or leg weakness.` });
+                    }
+                    if (data.hx.chronic) {
+                        advices.push({ type: 'blue', title: 'ℹ️ MSK / SPINAL REFERRAL (Neuro > 6 Weeks)', text: `Consider referral to your local MSK or spinal assessment service.` });
+                    }
+                    if (data.neuro.slr_pos) {
+                        advices.push({ type: 'blue', title: 'ℹ️ MSK / SPINAL REFERRAL (Positive SLR)', text: `Consider referral to your local MSK or spinal assessment service.` });
+                    }
+                }
+
+                data.plan.generatedAdvice = advices;
+
+                // Render Advice DOM
+                if(advices.length > 0) {
+                    const html = advices.map(a => `
+                        <div class="advice-box advice-${a.type}">
+                            <h4 class="font-black uppercase text-sm mb-1">${a.title}</h4>
+                            <div class="text-sm font-medium leading-relaxed">${a.text}</div>
+                        </div>
+                    `).join('');
+                    
+                    adviceDivTop.innerHTML = html; adviceDivTop.classList.remove('hidden');
+                    adviceDivBottom.innerHTML = html; adviceDivBottom.classList.remove('hidden');
+                } else {
+                    adviceDivTop.classList.add('hidden'); adviceDivTop.innerHTML = '';
+                    adviceDivBottom.classList.add('hidden'); adviceDivBottom.innerHTML = '';
+                }
+            }
+
+            function checkSevereMotor() {
+                for (const key in data.neuro.power) {
+                    if (parseInt(data.neuro.power[key]) <= 3) return true;
+                }
+                return false;
+            }
+
+            function renderNote() {
+                const b = (txt) => `<span style="font-weight:bold">${txt}</span>`;
+                const val = (v, placeholder) => (v && String(v).trim()) ? v : `<span style="color:#475569">[${placeholder}]</span>`;
+                const yesNo = (v, yesLabel, noLabel) => v ? yesLabel : noLabel;
+
+                let t = b('LOW BACK PAIN ASSESSMENT') + '<br>';
+                t += `Date: ${val(data.pt.date,'dd/mm/yyyy')} &nbsp; Time: ${val(data.pt.time,'hh:mm')}<br>`;
+                t += '<br>';
+
+                // ── RED FLAGS ─────────────────────────────────────────────────
+                t += b('HISTORY &amp; RED FLAGS') + '<br>';
+                if (data.flags && data.flags.length > 0) {
+                    t += `<span style="color:#b91c1c;font-weight:bold">⚠️ POSITIVE FLAGS: ${data.flags.join(', ')}</span><br>`;
+                } else {
+                    t += 'General red flags: <span style="color:#15803d">None identified</span><br>';
+                }
+                if (data.hx.sciatica) t += '<span style="color:#b91c1c">⚠️ Sudden onset bilateral/progressing sciatica</span><br>';
+                if (data.hx.chronic)  t += '<span style="color:#b45309">Chronic neuro findings (&gt;6 weeks, stable)</span><br>';
+                if (data.hx.fracture) t += '<span style="color:#b91c1c">⚠️ Suspected spinal fracture (trauma/osteoporosis)</span><br>';
+                if (data.hx.immobile) t += '<span style="color:#b91c1c">⚠️ New onset severe pain + immobile</span><br>';
+                if (data.hx.notes) t += `History notes: ${data.hx.notes}<br>`;
+                t += '<br>';
+
+                // ── CAUDA EQUINA ──────────────────────────────────────────────
+                t += b('CAUDA EQUINA SCREEN') + '<br>';
+                const cesSx = [];
+                if (data.ces.urine)  cesSx.push('Bladder dysfunction');
+                if (data.ces.rectal) cesSx.push('Loss of rectal sensation');
+                if (data.ces.saddle) cesSx.push('Altered saddle sensation');
+                if (data.ces.sex)    cesSx.push('Sexual dysfunction');
+
+                if (cesSx.length === 0) {
+                    t += 'CES screen: <span style="color:#15803d">Negative</span> — no bladder/bowel/saddle symptoms reported<br>';
+                } else {
+                    t += `<span style="color:#b91c1c;font-weight:bold">⚠️ POSITIVE CES: ${cesSx.join(', ')}</span><br>`;
+                    if (data.ces.duration === 'emergency') t += '<span style="color:#b91c1c;font-weight:bold">Duration: ≤14 days or deteriorating → EMERGENCY PROTOCOL</span><br>';
+                    else if (data.ces.duration === 'clinic') t += 'Duration: &gt;14 days &amp; static → urgent MSK / spinal referral<br>';
+                    else t += 'Duration: [not specified]<br>';
+                }
+                if (data.ces.onset) t += `CES onset: ${data.ces.onset}<br>`;
+                t += '<br>';
+
+                // ── EXAMINATION ───────────────────────────────────────────────
+                t += b('EXAMINATION') + '<br>';
+                t += `Temperature: ${val(data.exam.temp, 'not recorded')}°C &nbsp; `;
+                t += `Abdomen: ${val(data.exam.abdomen, 'not examined')}<br>`;
+                t += data.exam.saddle      ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Saddle anaesthesia present</span><br>' 
+                                           : 'Saddle sensation: intact<br>';
+                t += data.exam.severe_motor ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Severe motor deficit (Grade ≤3)</span><br>' : '';
+                t += data.exam.hypertonia   ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Hypertonia / UMN signs present</span><br>' : '';
+                t += data.exam.tender       ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Vertebral tenderness (+ abnormal X-ray)</span><br>' : '';
+                t += '<br>';
+
+                // ── NEUROLOGY ─────────────────────────────────────────────────
+                t += b('NEUROLOGY') + '<br>';
+                const slrR = data.neuro.slr_r || '—';
+                const slrL = data.neuro.slr_l || '—';
+                const slrPos = data.neuro.slr_pos;
+                t += `SLR: R ${slrR}° | L ${slrL}° — ${slrPos ? '<span style="color:#b91c1c">Positive</span>' : '<span style="color:#15803d">Negative</span>'}<br>`;
+                t += `Tone: R: ${data.neuro.tone_r || '—'} | L: ${data.neuro.tone_l || '—'}<br>`;
+
+                // Power
+                t += 'Power (R/L): ';
+                let pTxt = [];
+                if (typeof powerLevels !== 'undefined') {
+                    powerLevels.forEach(l => {
+                        const r = data.neuro.power[`r_${l.id}`] || '5';
+                        const lv = data.neuro.power[`l_${l.id}`] || '5';
+                        if (r !== '5' || lv !== '5') pTxt.push(`${l.label} ${r}/${lv}`);
+                    });
+                }
+                t += pTxt.length === 0 ? '<span style="color:#15803d">5/5 throughout (L2–S1)</span>' : pTxt.join(', ');
+                t += '<br>';
+
+                // Sensation
+                t += 'Sensation (R/L): ';
+                let sTxt = [];
+                let abnSens = false;
+                if (typeof sensLevels !== 'undefined') {
+                    sensLevels.forEach(l => {
+                        const r = data.neuro.sens[`r_${l.id}`] || 'Normal';
+                        const lv = data.neuro.sens[`l_${l.id}`] || 'Normal';
+                        if (r !== 'Normal' || lv !== 'Normal') { sTxt.push(`${l.label} ${r}/${lv}`); abnSens = true; }
+                    });
+                }
+                t += abnSens ? sTxt.join(', ') : '<span style="color:#15803d">Normal throughout (L1–S4)</span>';
+                t += '<br>';
+
+                // Reflexes
+                const kR = data.neuro.reflex.k_r || '—';
+                const kL = data.neuro.reflex.k_l || '—';
+                const aR = data.neuro.reflex.a_r || '—';
+                const aL = data.neuro.reflex.a_l || '—';
+                const pR = data.neuro.reflex.p_r || '—';
+                const pL = data.neuro.reflex.p_l || '—';
+                t += `Reflexes (R/L): Knee ${kR}/${kL} | Ankle ${aR}/${aL} | Plantar ${pR}/${pL}<br>`;
+                t += `PR: Sensation: ${data.neuro.pr.sens || '<span style="color:#475569">[not performed]</span>'} | Tone: ${data.neuro.pr.tone || '<span style="color:#475569">[not performed]</span>'}<br>`;
+                t += '<br>';
+
+                // ── PLAN ──────────────────────────────────────────────────────
+                t += b('PLAN') + '<br>';
+                if (data.plan.generatedAdvice && data.plan.generatedAdvice.length > 0) {
+                    t += b('Pro forma guidance:') + '<br>';
+                    data.plan.generatedAdvice.forEach(a => {
+                        t += `<span style="font-weight:bold">${a.title}</span><br>`;
+                        const txt = a.text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                        t += `${txt}<br>`;
+                    });
+                    t += '<br>';
+                } else {
+                    t += '<span style="color:#475569">[Complete assessment above to generate clinical guidance]</span><br>';
+                }
+                if (data.flags && data.flags.length > 0) t += 'Investigations: Bloods (FBC / U&amp;E / LFT / CRP / ESR / Bone profile)<br>';
+                if (data.hx.fracture) t += 'Investigations: CT/X-ray spine<br>';
+                t += `Disposition: ${val(data.plan.disp, 'not recorded')}<br>`;
+                if (data.plan.notes) t += `${data.plan.notes}<br>`;
+
+                document.getElementById('epr-output').innerHTML = t;
+            }
+
+            function setupListeners() {
+                // Inputs
+                ['assessmentDate','assessmentTime','hx_notes','ex_temp','ex_abdomen','slr_r','slr_l','plan_notes'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', (e) => {
+                         if(id==='assessmentDate') data.pt.date=e.target.value;
+                         if(id==='assessmentTime') data.pt.time=e.target.value;
+                         
+                         if(id==='hx_notes') data.hx.notes = e.target.value;
+                         if(id==='plan_notes') data.plan.notes = e.target.value;
+                         if(id==='ex_temp') data.exam.temp = e.target.value;
+                         if(id==='ex_abdomen') data.exam.abdomen = e.target.value;
+                         if(id.startsWith('slr')) data.neuro[id] = e.target.value;
+
+                        updateAll();
+                    });
+                });
+
+                // Flags
+                document.querySelectorAll('.flag-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        btn.classList.toggle('active');
+                        const f = btn.dataset.flag;
+                        if(data.flags.includes(f)) data.flags = data.flags.filter(x => x !== f);
+                        else data.flags.push(f);
+                        
+                        const alert = document.getElementById('bloods_advice');
+                        if(data.flags.length > 0) alert.classList.remove('hidden');
+                        else alert.classList.add('hidden');
+                        
+                        updateAll();
+                    });
+                });
+
+                // Checkboxes
+                const chkMap = {
+                    'ces_urine': ['ces','urine'], 'ces_rectal': ['ces','rectal'], 'ces_saddle': ['ces','saddle'], 'ces_sex': ['ces','sex'],
+                    'hx_sciatica': ['hx','sciatica'], 'hx_fracture': ['hx','fracture'], 'hx_chronic': ['hx','chronic'], 'hx_immobile': ['hx','immobile'],
+                    'ex_saddle': ['exam','saddle'], 'ex_hypertonia': ['exam','hypertonia'], 'ex_tender': ['exam','tender'], 'ex_severe_motor': ['exam', 'severe_motor'],
+                    'slr_positive': ['neuro','slr_pos']
+                };
+                for(let id in chkMap) {
+                    document.getElementById(id).addEventListener('change', (e) => {
+                        data[chkMap[id][0]][chkMap[id][1]] = e.target.checked;
+                        updateAll();
+                    });
+                }
+
+                // Radios
+                document.querySelectorAll('input[name="ces_duration"]').forEach(r => {
+                    r.addEventListener('change', (e) => {
+                        data.ces.duration = e.target.value;
+                        updateAll();
+                    });
+                });
+
+                // Neuro Buttons (Event Delegation)
+                document.getElementById('sec-neuro').addEventListener('click', (e) => {
+                    if(e.target.classList.contains('neuro-btn')) {
+                        const btn = e.target;
+                        const container = btn.parentElement;
+                        // Clear active in group
+                        Array.from(container.children).forEach(b => b.classList.remove('active'));
+                        // Set active
+                        btn.classList.add('active');
+
+                        const group = container.dataset.group; // power or sens
+                        const side = container.dataset.side;
+                        const lvl = container.dataset.lvl;
+                        const val = btn.dataset.val;
+
+                        // Save data
+                        data.neuro[group][`${side}_${lvl}`] = val;
+                        updateAll();
+                    }
+                });
+                
+                // Tone
+                document.getElementById('tone_r').addEventListener('change', e => { data.neuro.tone_r = e.target.value; updateAll(); });
+                document.getElementById('tone_l').addEventListener('change', e => { data.neuro.tone_l = e.target.value; updateAll(); });
+
+                // Reflexes
+                ['ref_knee_r','ref_knee_l','ref_ank_r','ref_ank_l','ref_pl_r','ref_pl_l'].forEach(id => {
+                    document.getElementById(id).addEventListener('change', (e) => {
+                        const k = id.replace('ref_','').replace('_r','_r').replace('_l','_l').replace('knee','k').replace('ank','a').replace('pl','p');
+                        data.neuro.reflex[k] = e.target.value;
+                        updateAll();
+                    });
+                });
+
+                // PR
+                document.getElementById('pr_sens').addEventListener('change', e => { data.neuro.pr.sens = e.target.value; updateAll(); });
+                document.getElementById('pr_tone').addEventListener('change', e => { data.neuro.pr.tone = e.target.value; updateAll(); });
+
+                // Dispo
+                document.querySelectorAll('[data-disp]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('[data-disp]').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        data.plan.disp = btn.dataset.disp;
+                        updateAll();
+                    });
+                });
+
+                // Copy with Format (rich text with plain-text fallback, see copyRichText above)
+                const copyBtn = document.getElementById('copy-rich-text-btn');
+                if (copyBtn) copyBtn.addEventListener('click', copyRichText);
+
+                // Reset
+                document.getElementById('resetData').addEventListener('click', () => {
+                    if(confirm("Clear all data?")) {
+                        localStorage.removeItem('emevidence_back_pain_generic_v1');
+                        location.reload();
+                    }
+                });
+            }
+
+            function saveState() {
+                localStorage.setItem('emevidence_back_pain_generic_v1', JSON.stringify(data));
+            }
+
+            function loadState() {
+                const s = localStorage.getItem('emevidence_back_pain_generic_v1');
+                if(s) {
+                    try {
+                        const saved = JSON.parse(s);
+                        data = { ...data, ...saved };
+                        
+                        // Inputs
+                        document.getElementById('assessmentDate').value = data.pt.date;
+                        document.getElementById('assessmentTime').value = data.pt.time;
+                        document.getElementById('hx_notes').value = data.hx.notes;
+                        document.getElementById('ex_temp').value = data.exam.temp;
+                        document.getElementById('ex_abdomen').value = data.exam.abdomen;
+                        document.getElementById('slr_r').value = data.neuro.slr_r;
+                        document.getElementById('slr_l').value = data.neuro.slr_l;
+                        document.getElementById('tone_r').value = data.neuro.tone_r;
+                        document.getElementById('tone_l').value = data.neuro.tone_l;
+                        document.getElementById('plan_notes').value = data.plan.notes;
+
+                        // Flags
+                        data.flags.forEach(f => {
+                            const btn = document.querySelector(`button[data-flag="${f}"]`);
+                            if(btn) btn.classList.add('active');
+                        });
+                        if(data.flags.length>0) document.getElementById('bloods_advice').classList.remove('hidden');
+
+                        // Checkboxes
+                        const chkMap = {
+                            'ces_urine': data.ces.urine, 'ces_rectal': data.ces.rectal, 'ces_saddle': data.ces.saddle, 'ces_sex': data.ces.sex,
+                            'hx_sciatica': data.hx.sciatica, 'hx_fracture': data.hx.fracture, 'hx_chronic': data.hx.chronic, 'hx_immobile': data.hx.immobile,
+                            'ex_saddle': data.exam.saddle, 'ex_hypertonia': data.exam.hypertonia, 'ex_tender': data.exam.tender, 'ex_severe_motor': data.exam.severe_motor,
+                            'slr_positive': data.neuro.slr_pos
+                        };
+                        for(let id in chkMap) {
+                            const el = document.getElementById(id);
+                            if(el) el.checked = chkMap[id];
+                        }
+
+                        // Radios
+                        if(data.ces.duration) {
+                            const r = document.querySelector(`input[name="ces_duration"][value="${data.ces.duration}"]`);
+                            if(r) r.checked = true;
+                        }
+
+                        // Restore Neuro Buttons (Power & Sens)
+                        // Power
+                         powerLevels.forEach(l => {
+                             ['r','l'].forEach(side => {
+                                 const val = data.neuro.power[`${side}_${l.id}`] || '5';
+                                 const container = document.querySelector(`div[data-group="power"][data-side="${side}"][data-lvl="${l.id}"]`);
+                                 if(container) {
+                                     const btn = container.querySelector(`button[data-val="${val}"]`);
+                                     if(btn) btn.classList.add('active');
+                                 }
+                             });
+                         });
+                         // Sens
+                         sensLevels.forEach(l => {
+                             ['r','l'].forEach(side => {
+                                 const val = data.neuro.sens[`${side}_${l.id}`] || 'Normal';
+                                 const container = document.querySelector(`div[data-group="sens"][data-side="${side}"][data-lvl="${l.id}"]`);
+                                 if(container) {
+                                     const btn = container.querySelector(`button[data-val="${val}"]`);
+                                     if(btn) btn.classList.add('active');
+                                 }
+                             });
+                         });
+
+                        // Reflexes
+                         ['k_r','k_l','a_r','a_l','p_r','p_l'].forEach(k => {
+                            const domId = k.replace('k_','ref_knee_').replace('a_','ref_ank_').replace('p_','ref_pl_');
+                            if(data.neuro.reflex[k]) document.getElementById(domId).value = data.neuro.reflex[k];
+                        });
+                        document.getElementById('pr_sens').value = data.neuro.pr.sens;
+                        document.getElementById('pr_tone').value = data.neuro.pr.tone;
+
+                        if(data.plan.disp) {
+                            const btn = document.querySelector(`button[data-disp="${data.plan.disp}"]`);
+                            if(btn) btn.classList.add('active');
+                        }
+
+                    } catch(e) { console.error(e); }
+                }
+            }
+        });
+    </script>
+    <script src="sw-register.js"></script>
+</body>
+</html>
