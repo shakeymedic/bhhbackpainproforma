@@ -310,6 +310,10 @@ html .text-blue-600{color:#1d4ed8}
                             <input type="checkbox" id="ces_sex" class="w-5 h-5 text-orange-600 rounded border-gray-400 focus:ring-orange-500">
                             <span class="font-bold text-orange-900 text-sm">Sexual dysfunction (erection/ejaculation/vaginal sensation)</span>
                         </label>
+                        <label class="flex items-center space-x-3 p-3 bg-white border border-slate-300 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="ces_asked" class="w-5 h-5 rounded border-gray-400">
+                            <span class="font-bold text-slate-800 text-sm">I asked about all four symptoms above (tick even if none are present)</span>
+                        </label>
                     </div>
 
                     <div id="ces_logic_container" class="hidden animate-fade-in border-t border-orange-200 pt-4">
@@ -405,6 +409,10 @@ html .text-blue-600{color:#1d4ed8}
                                 <input type="checkbox" id="ex_saddle" class="w-5 h-5 text-red-600 rounded border-gray-400">
                                 <span class="font-bold text-red-900 text-sm">Saddle Anaesthesia / Paraesthesia</span>
                             </label>
+                            <label class="flex items-center space-x-3 cursor-pointer mt-2">
+                                <input type="checkbox" id="ex_saddle_tested" class="w-5 h-5 rounded border-gray-400">
+                                <span class="text-sm font-bold text-slate-800">Saddle sensation tested</span>
+                            </label>
                         </div>
                          <div class="p-3 bg-red-50 border border-red-200 rounded-lg">
                             <label class="flex items-center space-x-3 cursor-pointer">
@@ -442,6 +450,10 @@ html .text-blue-600{color:#1d4ed8}
                              <label class="flex items-center space-x-2 cursor-pointer bg-white px-2 py-1 rounded border border-blue-200">
                                 <input type="checkbox" id="slr_positive" class="text-blue-600 rounded">
                                 <span class="text-xs font-bold text-blue-800">SLR Positive?</span>
+                             </label>
+                             <label class="flex items-center space-x-2 cursor-pointer bg-white px-2 py-1 rounded border border-blue-200">
+                                <input type="checkbox" id="slr_done" class="text-blue-600 rounded">
+                                <span class="text-xs font-bold text-blue-800">SLR done</span>
                              </label>
                         </div>
 
@@ -524,6 +536,10 @@ html .text-blue-600{color:#1d4ed8}
                                 </tbody>
                         </table>
                         <p class="text-[10px] text-slate-400 mt-1 italic font-medium">0=Paralysis, 1=Flicker, 2=Grav Elim, 3=Anti-Grav, 4=Resistance, 5=Normal</p>
+                        <label class="flex items-center space-x-2 cursor-pointer mt-2">
+                            <input type="checkbox" id="neuro_power_done" class="w-5 h-5 rounded border-gray-400">
+                            <span class="text-sm font-bold text-slate-800">Power examined (grades left at 5 mean normal)</span>
+                        </label>
                     </div>
 
                     <div class="mb-5 overflow-x-auto">
@@ -531,6 +547,10 @@ html .text-blue-600{color:#1d4ed8}
                              <p class="text-xs font-black text-slate-600 uppercase">Sensation (L1-S4)</p>
                              <button type="button" class="guide-btn" onclick="toggleGuide('guide-sens')">? GUIDE</button>
                         </div>
+                        <label class="flex items-center space-x-2 cursor-pointer mb-2">
+                            <input type="checkbox" id="neuro_sens_done" class="w-5 h-5 rounded border-gray-400">
+                            <span class="text-sm font-bold text-slate-800">Sensation examined (levels left at Normal mean normal)</span>
+                        </label>
                         
                         <div id="guide-sens" class="guide-box">
                             <h4>Dermatome Landmarks (ASIA Points)</h4>
@@ -759,7 +779,10 @@ function copyRichText() {
                 hx: { sciatica: false, chronic: false, fracture: false, immobile: false, notes: '' },
                 exam: { temp: '', abdomen: '', saddle: false, severe_motor: false, hypertonia: false, tender: false },
                 neuro: { slr_r: '', slr_l: '', slr_pos: false, tone_r: 'Normal', tone_l: 'Normal', power: {}, sens: {}, reflex: {}, pr: {sens:'Not Tested', tone:'Not Tested'} },
-                plan: { notes: '', disp: '', generatedAdvice: [] }
+                plan: { notes: '', disp: '', generatedAdvice: [] },
+                // What has actually been asked or examined. The note only records a normal
+                // finding once the clinician has ticked that it was done.
+                done: { cesAsked: false, saddleTested: false, slr: false, power: false, sens: false }
             };
 
             // --- BUILD GRIDS ---
@@ -949,7 +972,9 @@ function copyRichText() {
                 if (data.ces.sex)    cesSx.push('Sexual dysfunction');
 
                 if (cesSx.length === 0) {
-                    t += 'CES screen: <span style="color:#15803d">Negative</span> — no bladder/bowel/saddle symptoms reported<br>';
+                    t += data.done.cesAsked
+                        ? 'CES screen: <span style="color:#15803d">Negative</span> — asked about bladder, bowel, saddle and sexual symptoms; none reported<br>'
+                        : 'CES screen: <span style="color:#b45309">[not documented — ask about bladder, bowel, saddle and sexual symptoms]</span><br>';
                 } else {
                     t += `<span style="color:#b91c1c;font-weight:bold">⚠️ POSITIVE CES: ${cesSx.join(', ')}</span><br>`;
                     if (data.ces.duration === 'emergency') t += '<span style="color:#b91c1c;font-weight:bold">Duration: ≤14 days or deteriorating → EMERGENCY PROTOCOL</span><br>';
@@ -964,7 +989,7 @@ function copyRichText() {
                 t += `Temperature: ${val(data.exam.temp, 'not recorded')}°C &nbsp; `;
                 t += `Abdomen: ${val(data.exam.abdomen, 'not examined')}<br>`;
                 t += data.exam.saddle      ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Saddle anaesthesia present</span><br>' 
-                                           : 'Saddle sensation: intact<br>';
+                                           : (data.done.saddleTested ? 'Saddle sensation: intact<br>' : 'Saddle sensation: <span style="color:#b45309">[not tested]</span><br>');
                 t += data.exam.severe_motor ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Severe motor deficit (Grade ≤3)</span><br>' : '';
                 t += data.exam.hypertonia   ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Hypertonia / UMN signs present</span><br>' : '';
                 t += data.exam.tender       ? '<span style="color:#b91c1c;font-weight:bold">⚠️ Vertebral tenderness (+ abnormal X-ray)</span><br>' : '';
@@ -975,8 +1000,14 @@ function copyRichText() {
                 const slrR = data.neuro.slr_r || '—';
                 const slrL = data.neuro.slr_l || '—';
                 const slrPos = data.neuro.slr_pos;
-                t += `SLR: R ${slrR}° | L ${slrL}° — ${slrPos ? '<span style="color:#b91c1c">Positive</span>' : '<span style="color:#15803d">Negative</span>'}<br>`;
-                t += `Tone: R: ${data.neuro.tone_r || '—'} | L: ${data.neuro.tone_l || '—'}<br>`;
+                const slrDone = slrPos || data.done.slr || !!data.neuro.slr_r || !!data.neuro.slr_l;
+                t += slrDone
+                    ? `SLR: R ${slrR}° | L ${slrL}° — ${slrPos ? '<span style="color:#b91c1c">Positive</span>' : '<span style="color:#15803d">Negative</span>'}<br>`
+                    : 'SLR: <span style="color:#b45309">[not tested]</span><br>';
+                const toneChanged = (data.neuro.tone_r && data.neuro.tone_r !== 'Normal') || (data.neuro.tone_l && data.neuro.tone_l !== 'Normal');
+                t += (data.done.power || toneChanged)
+                    ? `Tone: R: ${data.neuro.tone_r || '—'} | L: ${data.neuro.tone_l || '—'}<br>`
+                    : 'Tone: <span style="color:#b45309">[not examined]</span><br>';
 
                 // Power
                 t += 'Power (R/L): ';
@@ -988,7 +1019,8 @@ function copyRichText() {
                         if (r !== '5' || lv !== '5') pTxt.push(`${l.label} ${r}/${lv}`);
                     });
                 }
-                t += pTxt.length === 0 ? '<span style="color:#15803d">5/5 throughout (L2–S1)</span>' : pTxt.join(', ');
+                t += pTxt.length > 0 ? pTxt.join(', ')
+                    : (data.done.power ? '<span style="color:#15803d">5/5 throughout (L2–S1)</span>' : '<span style="color:#b45309">[not examined]</span>');
                 t += '<br>';
 
                 // Sensation
@@ -1002,7 +1034,8 @@ function copyRichText() {
                         if (r !== 'Normal' || lv !== 'Normal') { sTxt.push(`${l.label} ${r}/${lv}`); abnSens = true; }
                     });
                 }
-                t += abnSens ? sTxt.join(', ') : '<span style="color:#15803d">Normal throughout (L1–S4)</span>';
+                t += abnSens ? sTxt.join(', ')
+                    : (data.done.sens ? '<span style="color:#15803d">Normal throughout (L1–S4)</span>' : '<span style="color:#b45309">[not examined]</span>');
                 t += '<br>';
 
                 // Reflexes
@@ -1075,7 +1108,9 @@ function copyRichText() {
                     'ces_urine': ['ces','urine'], 'ces_rectal': ['ces','rectal'], 'ces_saddle': ['ces','saddle'], 'ces_sex': ['ces','sex'],
                     'hx_sciatica': ['hx','sciatica'], 'hx_fracture': ['hx','fracture'], 'hx_chronic': ['hx','chronic'], 'hx_immobile': ['hx','immobile'],
                     'ex_saddle': ['exam','saddle'], 'ex_hypertonia': ['exam','hypertonia'], 'ex_tender': ['exam','tender'], 'ex_severe_motor': ['exam', 'severe_motor'],
-                    'slr_positive': ['neuro','slr_pos']
+                    'slr_positive': ['neuro','slr_pos'],
+                    'ces_asked': ['done','cesAsked'], 'ex_saddle_tested': ['done','saddleTested'], 'slr_done': ['done','slr'],
+                    'neuro_power_done': ['done','power'], 'neuro_sens_done': ['done','sens']
                 };
                 for(let id in chkMap) {
                     document.getElementById(id).addEventListener('change', (e) => {
@@ -1188,7 +1223,9 @@ function copyRichText() {
                             'ces_urine': data.ces.urine, 'ces_rectal': data.ces.rectal, 'ces_saddle': data.ces.saddle, 'ces_sex': data.ces.sex,
                             'hx_sciatica': data.hx.sciatica, 'hx_fracture': data.hx.fracture, 'hx_chronic': data.hx.chronic, 'hx_immobile': data.hx.immobile,
                             'ex_saddle': data.exam.saddle, 'ex_hypertonia': data.exam.hypertonia, 'ex_tender': data.exam.tender, 'ex_severe_motor': data.exam.severe_motor,
-                            'slr_positive': data.neuro.slr_pos
+                            'slr_positive': data.neuro.slr_pos,
+                            'ces_asked': data.done.cesAsked, 'ex_saddle_tested': data.done.saddleTested, 'slr_done': data.done.slr,
+                            'neuro_power_done': data.done.power, 'neuro_sens_done': data.done.sens
                         };
                         for(let id in chkMap) {
                             const el = document.getElementById(id);
